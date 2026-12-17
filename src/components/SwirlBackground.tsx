@@ -247,8 +247,14 @@ export function SwirlBackground({
     crtCurvature,
     pixelSize,
   });
+  const snapPaletteRef = useRef(false);
+  const prevThemeRef = useRef(theme);
 
   useEffect(() => {
+    if (prevThemeRef.current !== theme) {
+      snapPaletteRef.current = true;
+      prevThemeRef.current = theme;
+    }
     livePropsRef.current = {
       theme,
       spinSpeed,
@@ -356,21 +362,36 @@ export function SwirlBackground({
       const props = livePropsRef.current;
       const targetPalette = PALETTES[props.theme];
 
-      // Smooth exponential color & parameter interpolation across theme changes
-      const blendFactor = 1 - Math.exp(-dt * 3.2);
-      lerpRgb(currentCol1, targetPalette.col1, blendFactor);
-      lerpRgb(currentCol2, targetPalette.col2, blendFactor);
-      lerpRgb(currentCol3, targetPalette.col3, blendFactor);
-      currentContrast = lerp(
-        currentContrast,
-        targetPalette.contrastBoost * props.contrast,
-        blendFactor
-      );
-      currentEndlessMix = lerp(
-        currentEndlessMix,
-        props.theme === 'endless' ? 1 : 0,
-        blendFactor
-      );
+      if (snapPaletteRef.current) {
+        currentCol1[0] = targetPalette.col1[0];
+        currentCol1[1] = targetPalette.col1[1];
+        currentCol1[2] = targetPalette.col1[2];
+        currentCol2[0] = targetPalette.col2[0];
+        currentCol2[1] = targetPalette.col2[1];
+        currentCol2[2] = targetPalette.col2[2];
+        currentCol3[0] = targetPalette.col3[0];
+        currentCol3[1] = targetPalette.col3[1];
+        currentCol3[2] = targetPalette.col3[2];
+        currentContrast = targetPalette.contrastBoost * props.contrast;
+        currentEndlessMix = props.theme === 'endless' ? 1 : 0;
+        snapPaletteRef.current = false;
+      } else {
+        // Smooth exponential color & parameter interpolation across theme changes
+        const blendFactor = 1 - Math.exp(-dt * 3.2);
+        lerpRgb(currentCol1, targetPalette.col1, blendFactor);
+        lerpRgb(currentCol2, targetPalette.col2, blendFactor);
+        lerpRgb(currentCol3, targetPalette.col3, blendFactor);
+        currentContrast = lerp(
+          currentContrast,
+          targetPalette.contrastBoost * props.contrast,
+          blendFactor
+        );
+        currentEndlessMix = lerp(
+          currentEndlessMix,
+          props.theme === 'endless' ? 1 : 0,
+          blendFactor
+        );
+      }
 
       simTime += dt * props.spinSpeed * targetPalette.spinBoost;
 

@@ -8,6 +8,8 @@ import { soundEngine } from '../audio/soundEngine';
 
 export interface SettingsModalProps {
   settings: GameSettings;
+  /** Palette that matches the current game phase (when fondo is dynamic). */
+  currentPhaseTheme: SwirlThemeId;
   onUpdateSettings: (patch: Partial<GameSettings>) => void;
   onClose: () => void;
 }
@@ -27,9 +29,13 @@ const BACKGROUND_THEMES: {
 
 export function SettingsModal({
   settings,
+  currentPhaseTheme,
   onUpdateSettings,
   onClose,
 }: SettingsModalProps) {
+  const activeTheme = settings.lockBackgroundTheme
+    ? settings.backgroundTheme
+    : currentPhaseTheme;
   return (
     <div className="balatro-modal-backdrop" onClick={onClose}>
       <div
@@ -216,7 +222,7 @@ export function SettingsModal({
                 Fondo fijo
               </div>
               <div style={{ fontSize: '0.72rem', color: '#9db4c0' }}>
-                El remolino no cambia de color según la fase del run
+                Elige una paleta; al fijarla no cambiará en tienda, jefe, etc.
               </div>
             </div>
             <button
@@ -226,26 +232,29 @@ export function SettingsModal({
               }`}
               onClick={() => {
                 soundEngine.playCardSelect();
+                const willLock = !settings.lockBackgroundTheme;
                 onUpdateSettings({
-                  lockBackgroundTheme: !settings.lockBackgroundTheme,
+                  lockBackgroundTheme: willLock,
+                  ...(willLock
+                    ? { backgroundTheme: activeTheme }
+                    : {}),
                 });
               }}
               style={{ padding: '7px 14px', fontSize: '0.76rem', minWidth: 96 }}
             >
-              {settings.lockBackgroundTheme ? 'Activado' : 'Dinámico'}
+              {settings.lockBackgroundTheme ? 'Fijado' : 'Dinámico'}
             </button>
           </div>
 
-          {settings.lockBackgroundTheme ? (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                gap: 8,
-              }}
-            >
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+              gap: 8,
+            }}
+          >
               {BACKGROUND_THEMES.map((theme) => {
-                const selected = settings.backgroundTheme === theme.id;
+                const selected = activeTheme === theme.id;
                 return (
                   <button
                     key={theme.id}
@@ -255,7 +264,10 @@ export function SettingsModal({
                     }`}
                     onClick={() => {
                       soundEngine.playCardSelect();
-                      onUpdateSettings({ backgroundTheme: theme.id });
+                      onUpdateSettings({
+                        backgroundTheme: theme.id,
+                        lockBackgroundTheme: true,
+                      });
                     }}
                     style={{
                       padding: '10px 12px',
@@ -281,8 +293,7 @@ export function SettingsModal({
                   </button>
                 );
               })}
-            </div>
-          ) : null}
+          </div>
         </div>
 
         {/* Audio Sliders */}

@@ -203,7 +203,13 @@ export function App() {
       <SwirlBackground
         theme={swirlTheme}
         crtCurvature={settings.crtEnabled}
-        spinSpeed={state.phase === 'SCORING' ? 1.55 : 1.0}
+        spinSpeed={
+          settings.lockBackgroundTheme
+            ? 0
+            : state.phase === 'SCORING'
+              ? 1.55
+              : 1.0
+        }
       />
 
       {/* Toggleable CRT Scanlines & Vignette Overlay */}
@@ -339,6 +345,7 @@ export function App() {
       {showSettings && (
         <SettingsModal
           settings={settings}
+          currentPhaseTheme={phaseSwirlTheme}
           onUpdateSettings={handleUpdateSettings}
           onClose={() => setShowSettings(false)}
         />
