@@ -1,0 +1,1295 @@
+/* ==========================================================================
+   BALATRO — Signature Arcade / CRT / Poker-Felt Visual System
+   Zero external CSS framework dependencies. Responsive from 1280x800 and up.
+   ========================================================================== */
+
+:root {
+  /* Core High-Contrast Neon Palette */
+  --balatro-blue: #009dff;
+  --balatro-blue-dark: #005596;
+  --balatro-blue-glow: rgba(0, 157, 255, 0.48);
+
+  --balatro-red: #ff4c40;
+  --balatro-red-dark: #9e1b12;
+  --balatro-red-glow: rgba(255, 76, 64, 0.5);
+
+  --balatro-gold: #f5b82e;
+  --balatro-gold-dark: #9c6c06;
+  --balatro-gold-glow: rgba(245, 184, 46, 0.48);
+
+  --balatro-purple: #9e58ff;
+  --balatro-purple-dark: #5520a3;
+  --balatro-purple-glow: rgba(158, 88, 255, 0.48);
+
+  --balatro-cyan: #15c2d6;
+  --balatro-cyan-dark: #0a6b78;
+  --balatro-cyan-glow: rgba(21, 194, 214, 0.45);
+
+  --balatro-green: #34c759;
+  --balatro-green-dark: #197330;
+  --balatro-green-glow: rgba(52, 199, 89, 0.45);
+
+  --balatro-orange: #ff8a24;
+  --balatro-orange-dark: #a64b00;
+  --balatro-spectral: #4a78ff;
+  --balatro-spectral-dark: #1f3fa6;
+
+  /* Dark Felt & Chunky Arcade Panel Surfaces */
+  --balatro-bg-deep: #0b1117;
+  --balatro-felt: rgba(18, 30, 36, 0.86);
+  --balatro-felt-strong: rgba(14, 23, 29, 0.94);
+  --balatro-panel: #1b262c;
+  --balatro-panel-raised: #24333b;
+  --balatro-panel-inset: #10181d;
+  --balatro-border: #3a4f59;
+  --balatro-border-dark: #090e12;
+  --balatro-border-light: rgba(255, 255, 255, 0.16);
+
+  /* Playing Card Surfaces & 4-Color High-Contrast Suits */
+  --card-ivory: #fffdf7;
+  --card-ivory-edge: #ded7c5;
+  --suit-hearts: #ee3539;
+  --suit-diamonds: #ef6c1e;
+  --suit-clubs: #187795;
+  --suit-spades: #23293d;
+
+  /* Typography */
+  --font-pixel: 'Press Start 2P', 'VT323', ui-monospace, 'Cascadia Mono', monospace;
+  --font-arcade: 'VT323', 'Chakra Petch', ui-monospace, monospace;
+  --font-ui: 'Chakra Petch', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Responsive Card & Layout Sizing (Default >= 1360x840) */
+  --sidebar-width: 296px;
+  --card-width: 98px;
+  --card-height: 138px;
+  --card-radius: 9px;
+  --joker-width: 88px;
+  --joker-height: 124px;
+  --table-gap: 14px;
+  --table-pad: 14px;
+}
+
+/* Laptop / Compact Desktop Scale (1280x800 and 1366x768 fit cleanly with zero scroll) */
+@media (max-height: 830px), (max-width: 1340px) {
+  :root {
+    --sidebar-width: 268px;
+    --card-width: 86px;
+    --card-height: 122px;
+    --card-radius: 8px;
+    --joker-width: 78px;
+    --joker-height: 110px;
+    --table-gap: 10px;
+    --table-pad: 10px;
+  }
+}
+
+@media (max-height: 730px) {
+  :root {
+    --sidebar-width: 248px;
+    --card-width: 78px;
+    --card-height: 110px;
+    --joker-width: 70px;
+    --joker-height: 98px;
+    --table-gap: 8px;
+    --table-pad: 8px;
+  }
+}
+
+/* ==========================================================================
+   Base Reset & Viewport Lock
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--balatro-bg-deep);
+  color: #f7f9fa;
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* ==========================================================================
+   Toggleable CRT Scanline & Subtle Chromatic Aberration Overlay
+   ========================================================================== */
+
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    /* Horizontal CRT phosphor scanlines */
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.16) 3px,
+      rgba(0, 0, 0, 0.04) 4px
+    ),
+    /* Subtle RGB sub-pixel vertical aperture grille */
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 40, 40, 0.022) 0px,
+      rgba(40, 255, 80, 0.022) 1px,
+      rgba(40, 120, 255, 0.022) 2px,
+      transparent 3px
+    ),
+    /* Curved CRT monitor corner vignette */
+    radial-gradient(
+      ellipse at center,
+      rgba(0, 0, 0, 0) 58%,
+      rgba(0, 0, 0, 0.24) 84%,
+      rgba(0, 0, 0, 0.58) 100%
+    );
+  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.65);
+  transition: opacity 0.25s ease;
+}
+
+/* Subtle glass reflection & edge chromatic tint */
+.crt-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.035) 0%,
+    rgba(255, 255, 255, 0) 28%,
+    rgba(0, 157, 255, 0.015) 75%,
+    rgba(255, 76, 64, 0.025) 100%
+  );
+}
+
+.crt-overlay--off,
+.crt-overlay.is-disabled,
+.crt-overlay[data-enabled='false'] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Chromatic aberration text utility for headers, logos, and XMult callouts */
+.crt-aberration {
+  text-shadow:
+    -1.5px 0 0 rgba(255, 58, 48, 0.72),
+    1.5px 0 0 rgba(0, 195, 255, 0.72),
+    0 3px 0 rgba(0, 0, 0, 0.85);
+}
+
+/* ==========================================================================
+   Responsive Full-Viewport Balatro Game Table Layout
+   ========================================================================== */
+
+.balatro-app {
+  position: relative;
+  z-index: 1;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.balatro-table {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: var(--table-pad);
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  gap: var(--table-gap);
+  overflow: hidden;
+}
+
+/* Left HUD Sidebar (Blind badge, Round Score, Poker Hand Chips X Mult, Hands/Discards/$/Ante) */
+.balatro-sidebar {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--table-gap);
+  overflow: hidden;
+}
+
+/* Right Main Felt Stage (Top Jokers + Consumables -> Center Arena/Shop -> Bottom Hand + Controls) */
+.balatro-stage {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--table-gap);
+  overflow: hidden;
+}
+
+.balatro-top-shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--table-gap);
+  align-items: stretch;
+}
+
+.joker-tray,
+.consumable-tray {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  min-height: calc(var(--joker-height) + 22px);
+}
+
+.balatro-arena {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.balatro-hand-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px; /* Breathing room for selected cards lifted -22px */
+}
+
+.card-fan {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 0.7vw, 10px);
+  perspective: 950px;
+  min-height: calc(var(--card-height) + 26px);
+  padding: 4px 10px;
+}
+
+/* ==========================================================================
+   Dark Felt Table Panels & Chunky Pixel / Arcade Borders
+   ========================================================================== */
+
+.balatro-panel {
+  background: var(--balatro-felt);
+  backdrop-filter: blur(8px);
+  border: 3px solid var(--balatro-border);
+  border-radius: 12px;
+  box-shadow:
+    0 5px 0 var(--balatro-border-dark),
+    0 10px 24px rgba(0, 0, 0, 0.45),
+    inset 0 2px 0 var(--balatro-border-light);
+}
+
+.balatro-panel--solid {
+  background: var(--balatro-panel);
+}
+
+.balatro-panel--inset {
+  background: var(--balatro-panel-inset);
+  border: 3px solid #0b1014;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 4px 8px rgba(0, 0, 0, 0.7),
+    0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.balatro-panel--gold {
+  border-color: var(--balatro-gold);
+  box-shadow:
+    0 5px 0 var(--balatro-gold-dark),
+    0 0 22px rgba(245, 184, 46, 0.22),
+    inset 0 2px 0 rgba(255, 255, 255, 0.25);
+}
+
+.balatro-panel--boss {
+  border-color: var(--balatro-red);
+  box-shadow:
+    0 5px 0 var(--balatro-red-dark),
+    0 0 26px rgba(255, 76, 64, 0.28),
+    inset 0 2px 0 rgba(255, 255, 255, 0.2);
+}
+
+.balatro-panel--shop {
+  border-color: var(--balatro-green);
+  box-shadow:
+    0 5px 0 var(--balatro-green-dark),
+    0 0 22px rgba(52, 199, 89, 0.22),
+    inset 0 2px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* ==========================================================================
+   Chunky Arcade Buttons
+   ========================================================================== */
+
+.balatro-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: var(--balatro-panel-raised);
+  border: 3px solid rgba(255, 255, 255, 0.24);
+  border-radius: 10px;
+  box-shadow:
+    0 5px 0 #0c1216,
+    0 7px 14px rgba(0, 0, 0, 0.45),
+    inset 0 2px 0 rgba(255, 255, 255, 0.22);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.72);
+  cursor: pointer;
+  transition:
+    transform 0.09s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.09s ease,
+    filter 0.12s ease;
+}
+
+.balatro-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+  box-shadow:
+    0 7px 0 #0c1216,
+    0 10px 18px rgba(0, 0, 0, 0.5),
+    inset 0 2px 0 rgba(255, 255, 255, 0.32);
+}
+
+.balatro-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    0 2px 0 #0c1216,
+    0 3px 6px rgba(0, 0, 0, 0.45),
+    inset 0 2px 0 rgba(255, 255, 255, 0.15);
+}
+
+.balatro-btn:disabled {
+  opacity: 0.42;
+  filter: saturate(0.35);
+  cursor: not-allowed;
+}
+
+.balatro-btn--blue {
+  background: var(--balatro-blue);
+  border-color: #7ad0ff;
+  box-shadow:
+    0 5px 0 var(--balatro-blue-dark),
+    0 8px 18px var(--balatro-blue-glow);
+}
+
+.balatro-btn--red {
+  background: var(--balatro-red);
+  border-color: #ff9f98;
+  box-shadow:
+    0 5px 0 var(--balatro-red-dark),
+    0 8px 18px var(--balatro-red-glow);
+}
+
+.balatro-btn--gold {
+  background: var(--balatro-gold);
+  color: #1c1300;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  border-color: #ffe294;
+  box-shadow:
+    0 5px 0 var(--balatro-gold-dark),
+    0 8px 18px var(--balatro-gold-glow);
+}
+
+.balatro-btn--green {
+  background: var(--balatro-green);
+  border-color: #8df0a4;
+  box-shadow:
+    0 5px 0 var(--balatro-green-dark),
+    0 8px 18px var(--balatro-green-glow);
+}
+
+.balatro-btn--orange {
+  background: var(--balatro-orange);
+  border-color: #ffc58f;
+  box-shadow:
+    0 5px 0 var(--balatro-orange-dark),
+    0 8px 18px rgba(255, 138, 36, 0.42);
+}
+
+.balatro-btn--purple {
+  background: var(--balatro-purple);
+  border-color: #d0adff;
+  box-shadow:
+    0 5px 0 var(--balatro-purple-dark),
+    0 8px 18px var(--balatro-purple-glow);
+}
+
+.balatro-btn--cyan {
+  background: var(--balatro-cyan);
+  border-color: #8ef2ff;
+  box-shadow:
+    0 5px 0 var(--balatro-cyan-dark),
+    0 8px 18px var(--balatro-cyan-glow);
+}
+
+/* ==========================================================================
+   High-Contrast Score Counters (Chips X Mult) & Neon Badges
+   ========================================================================== */
+
+.chips-mult-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+
+.chip-box {
+  background: var(--balatro-blue);
+  color: #ffffff;
+  font-family: var(--font-arcade);
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1;
+  text-align: right;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 2px solid #75cdff;
+  box-shadow:
+    0 4px 0 var(--balatro-blue-dark),
+    0 0 14px var(--balatro-blue-glow);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mult-box {
+  background: var(--balatro-red);
+  color: #ffffff;
+  font-family: var(--font-arcade);
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 2px solid #ff9d96;
+  box-shadow:
+    0 4px 0 var(--balatro-red-dark),
+    0 0 14px var(--balatro-red-glow);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mult-operator {
+  font-family: var(--font-pixel);
+  font-size: 1.05rem;
+  color: var(--balatro-red);
+  text-shadow: 0 2px 0 #000000;
+  padding: 0 2px;
+}
+
+.neon-badge,
+.balatro-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.75);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+
+.badge-chips {
+  background: var(--balatro-blue);
+  box-shadow: 0 2px 0 var(--balatro-blue-dark), 0 0 10px var(--balatro-blue-glow);
+}
+
+.badge-mult {
+  background: var(--balatro-red);
+  box-shadow: 0 2px 0 var(--balatro-red-dark), 0 0 10px var(--balatro-red-glow);
+}
+
+.badge-xmult {
+  background: linear-gradient(135deg, #ff3224 0%, #ff7b00 100%);
+  border-color: #ffe08a;
+  box-shadow: 0 2px 0 #8f1108, 0 0 14px rgba(255, 94, 36, 0.75);
+}
+
+.badge-money {
+  background: var(--balatro-gold);
+  color: #1f1400;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  border-color: #ffe59e;
+  box-shadow: 0 2px 0 var(--balatro-gold-dark), 0 0 10px var(--balatro-gold-glow);
+}
+
+.badge-tarot {
+  background: var(--balatro-purple);
+  box-shadow: 0 2px 0 var(--balatro-purple-dark), 0 0 10px var(--balatro-purple-glow);
+}
+
+.badge-planet {
+  background: var(--balatro-cyan);
+  box-shadow: 0 2px 0 var(--balatro-cyan-dark), 0 0 10px var(--balatro-cyan-glow);
+}
+
+.badge-spectral {
+  background: var(--balatro-spectral);
+  box-shadow: 0 2px 0 var(--balatro-spectral-dark), 0 0 12px rgba(74, 120, 255, 0.55);
+}
+
+.badge-shop {
+  background: var(--balatro-green);
+  box-shadow: 0 2px 0 var(--balatro-green-dark), 0 0 10px var(--balatro-green-glow);
+}
+
+/* Joker Rarity Pills */
+.rarity-common {
+  background: var(--balatro-blue);
+}
+.rarity-uncommon {
+  background: var(--balatro-green);
+}
+.rarity-rare {
+  background: var(--balatro-red);
+}
+.rarity-legendary {
+  background: linear-gradient(135deg, #b04cff, #ff9924);
+  border-color: #fff0a6;
+}
+
+/* ==========================================================================
+   Playing Cards, Jokers & Consumables — 3D Tilt & Selected Lift
+   ========================================================================== */
+
+.playing-card {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --card-lift: 0px;
+
+  position: relative;
+  width: var(--card-width);
+  height: var(--card-height);
+  border-radius: var(--card-radius);
+  background: var(--card-ivory);
+  color: var(--suit-spades);
+  border: 2.5px solid #1e242b;
+  box-shadow:
+    0 5px 0 rgba(8, 12, 16, 0.82),
+    0 10px 18px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 2px var(--card-ivory-edge);
+  transform-style: preserve-3d;
+  transform: perspective(750px) translateY(var(--card-lift))
+    rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition:
+    transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.15),
+    box-shadow 0.16s ease,
+    filter 0.16s ease;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7px 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Automatic 3D perspective hover tilt (also honors JS --tilt-x / --tilt-y if set) */
+.playing-card:hover {
+  --tilt-x: 8deg;
+  --tilt-y: -7deg;
+  z-index: 20;
+  transform: perspective(750px) translateY(calc(var(--card-lift) - 7px))
+    rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(1.045);
+  box-shadow:
+    0 12px 0 rgba(8, 12, 16, 0.72),
+    0 18px 28px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 2px #ffffff;
+}
+
+/* Selected Card Pop-Up Lift (-22px exact Balatro snap) */
+.playing-card--selected,
+.playing-card.is-selected,
+.playing-card[data-selected='true'] {
+  --card-lift: -22px;
+  z-index: 15;
+  border-color: var(--balatro-gold);
+  box-shadow:
+    0 10px 0 rgba(8, 12, 16, 0.8),
+    0 0 0 2.5px var(--balatro-gold),
+    0 18px 26px rgba(0, 0, 0, 0.58),
+    0 0 18px rgba(245, 184, 46, 0.42);
+}
+
+.playing-card--selected:hover,
+.playing-card.is-selected:hover,
+.playing-card[data-selected='true']:hover {
+  transform: perspective(750px) translateY(-26px)
+    rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(1.05);
+}
+
+/* Suit Color Classes */
+.suit-hearts {
+  color: var(--suit-hearts);
+}
+.suit-diamonds {
+  color: var(--suit-diamonds);
+}
+.suit-clubs {
+  color: var(--suit-clubs);
+}
+.suit-spades {
+  color: var(--suit-spades);
+}
+
+/* Face-Down Playing Card Back */
+.playing-card--facedown,
+.playing-card.is-facedown {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      #b52226 0px,
+      #b52226 6px,
+      #8c161a 6px,
+      #8c161a 12px
+    );
+  border-color: #f5efe0;
+  box-shadow:
+    0 5px 0 rgba(8, 12, 16, 0.82),
+    inset 0 0 0 4px #f5efe0,
+    inset 0 0 0 6px #1c2430;
+  color: transparent;
+}
+
+/* Joker & Consumable Card Frame Dimensions */
+.joker-card,
+.consumable-card {
+  position: relative;
+  width: var(--joker-width);
+  height: var(--joker-height);
+  border-radius: var(--card-radius);
+  background: linear-gradient(165deg, #27343d 0%, #161f26 100%);
+  color: #ffffff;
+  border: 2.5px solid #4e6673;
+  box-shadow:
+    0 5px 0 rgba(7, 10, 14, 0.85),
+    0 8px 16px rgba(0, 0, 0, 0.5);
+  transition:
+    transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.15),
+    box-shadow 0.16s ease;
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.joker-card:hover,
+.consumable-card:hover {
+  z-index: 25;
+  transform: perspective(700px) translateY(-6px) rotateX(7deg) rotateY(-6deg) scale(1.06);
+  box-shadow:
+    0 11px 0 rgba(7, 10, 14, 0.78),
+    0 16px 26px rgba(0, 0, 0, 0.62);
+}
+
+/* Card Seals (Red, Gold, Blue, Purple wax stamps) */
+.card-seal {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.55),
+    inset 0 2px 3px rgba(255, 255, 255, 0.45);
+  z-index: 6;
+}
+.card-seal--red {
+  background: radial-gradient(circle at 35% 35%, #ff6b61, #c41810);
+}
+.card-seal--gold {
+  background: radial-gradient(circle at 35% 35%, #ffe57f, #c48400);
+}
+.card-seal--blue {
+  background: radial-gradient(circle at 35% 35%, #5ad2ff, #0066bd);
+}
+.card-seal--purple {
+  background: radial-gradient(circle at 35% 35%, #ca96ff, #6422b8);
+}
+
+/* ==========================================================================
+   Authentic Balatro Card Finishes (Editions, Enhancements & Debuffed)
+   ========================================================================== */
+
+/* 1. FOIL — Metallic silver/ice-blue specular sheen */
+.card-foil,
+.edition-foil,
+.finish-foil {
+  background-image: linear-gradient(
+    125deg,
+    #e5eef7 0%,
+    #bcd7f0 25%,
+    #ffffff 48%,
+    #8dbde8 70%,
+    #eef6fc 100%
+  );
+  border-color: #63b8ff;
+  box-shadow:
+    0 5px 0 rgba(8, 12, 16, 0.85),
+    0 0 15px rgba(80, 180, 255, 0.55),
+    inset 0 0 10px rgba(130, 205, 255, 0.55);
+}
+
+.card-foil::after,
+.edition-foil::after,
+.finish-foil::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 34%,
+    rgba(195, 235, 255, 0.65) 47%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(130, 200, 255, 0.5) 53%,
+    transparent 66%
+  );
+  mix-blend-mode: screen;
+  animation: foilShimmer 3.6s ease-in-out infinite;
+}
+
+/* 2. HOLOGRAPHIC — Rainbow prismatic diagonal diffraction shimmer */
+.card-holo,
+.card-holographic,
+.edition-holo,
+.edition-holographic,
+.finish-holo {
+  border-color: #82f2ff;
+  box-shadow:
+    0 5px 0 rgba(8, 12, 16, 0.85),
+    0 0 18px rgba(130, 240, 255, 0.55),
+    0 0 26px rgba(255, 110, 230, 0.32);
+}
+
+.card-holo::after,
+.card-holographic::after,
+.edition-holo::after,
+.edition-holographic::after,
+.finish-holo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    125deg,
+    rgba(255, 64, 129, 0.28) 0%,
+    rgba(255, 208, 46, 0.28) 16%,
+    rgba(52, 235, 143, 0.28) 32%,
+    rgba(36, 198, 255, 0.32) 48%,
+    rgba(168, 85, 255, 0.3) 64%,
+    rgba(255, 64, 129, 0.28) 80%
+  );
+  background-size: 240% 240%;
+  mix-blend-mode: color-dodge;
+  opacity: 0.82;
+  animation: holoSweep 4.2s linear infinite;
+}
+
+/* 3. POLYCHROME — Iridescent animated hue-shifting prismatic aura */
+.card-polychrome,
+.edition-polychrome,
+.finish-polychrome {
+  border-color: #ff94e8;
+  box-shadow:
+    0 5px 0 rgba(8, 12, 16, 0.85),
+    0 0 20px rgba(255, 105, 225, 0.6),
+    0 0 32px rgba(80, 225, 255, 0.42);
+  animation: polyShift 4.8s linear infinite;
+}
+
+.card-polychrome::after,
+.edition-polychrome::after,
+.finish-polychrome::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(255, 70, 120, 0.3),
+    rgba(255, 195, 40, 0.28),
+    rgba(60, 240, 165, 0.28),
+    rgba(55, 175, 255, 0.32),
+    rgba(195, 85, 255, 0.32),
+    rgba(255, 70, 120, 0.3)
+  );
+  mix-blend-mode: overlay;
+}
+
+/* 4. NEGATIVE — Inverted dark obsidian surface & neon cyan/indigo glow */
+.card-negative,
+.edition-negative,
+.finish-negative {
+  background: radial-gradient(circle at 50% 35%, #1d2642 0%, #090c17 100%) !important;
+  color: #e6f7ff !important;
+  border-color: #70e8ff !important;
+  box-shadow:
+    0 5px 0 #03050a,
+    0 0 18px rgba(92, 231, 255, 0.65),
+    inset 0 0 14px rgba(138, 100, 255, 0.48) !important;
+}
+
+.card-negative .suit-spades {
+  color: #b8dcff;
+}
+.card-negative .suit-clubs {
+  color: #5cf2ff;
+}
+.card-negative .suit-hearts {
+  color: #ff7396;
+}
+.card-negative .suit-diamonds {
+  color: #ffb65c;
+}
+
+/* 5. GLASS — Translucent frosted crystal card with crisp specular streaks */
+.card-glass,
+.enhancement-glass,
+.finish-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(225, 248, 255, 0.56) 0%,
+    rgba(180, 228, 248, 0.32) 48%,
+    rgba(240, 252, 255, 0.52) 100%
+  );
+  backdrop-filter: blur(7px);
+  border: 2.5px solid rgba(235, 252, 255, 0.92);
+  box-shadow:
+    0 5px 0 rgba(12, 32, 48, 0.65),
+    0 0 16px rgba(170, 238, 255, 0.45),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.55),
+    inset 0 12px 20px rgba(255, 255, 255, 0.35);
+}
+
+/* 6. STEEL — Brushed industrial chrome metallic grain */
+.card-steel,
+.enhancement-steel,
+.finish-steel {
+  background:
+    repeating-linear-gradient(
+      100deg,
+      rgba(255, 255, 255, 0.14) 0px,
+      rgba(255, 255, 255, 0.14) 1px,
+      rgba(45, 58, 70, 0.08) 2px,
+      transparent 4px
+    ),
+    linear-gradient(
+      140deg,
+      #aebac4 0%,
+      #eef4f8 28%,
+      #8b99a6 54%,
+      #d8e2ea 78%,
+      #7c8a96 100%
+    );
+  border-color: #dae4ec;
+  box-shadow:
+    0 5px 0 #1f2830,
+    inset 0 0 0 2px #586673;
+}
+
+/* 7. GOLD — Gleaming 24k burnished gold metallic finish */
+.card-gold,
+.enhancement-gold,
+.finish-gold {
+  background: linear-gradient(
+    135deg,
+    #f6c544 0%,
+    #fff1a8 30%,
+    #d49212 56%,
+    #ffe37a 80%,
+    #b87604 100%
+  );
+  border-color: #fff2ad;
+  box-shadow:
+    0 5px 0 #664200,
+    0 0 16px rgba(245, 184, 46, 0.5),
+    inset 0 0 0 2px rgba(255, 250, 210, 0.72);
+}
+
+/* 8. STONE — Textured chiseled slate / granite rock surface */
+.card-stone,
+.enhancement-stone,
+.finish-stone {
+  background:
+    radial-gradient(circle at 22% 28%, rgba(255, 255, 255, 0.12) 0%, transparent 26%),
+    radial-gradient(circle at 76% 68%, rgba(0, 0, 0, 0.25) 0%, transparent 32%),
+    repeating-linear-gradient(
+      155deg,
+      #6a727a 0px,
+      #6a727a 5px,
+      #5c646c 5px,
+      #5c646c 11px,
+      #757e87 11px,
+      #757e87 15px
+    );
+  color: #eef2f5;
+  border: 3px solid #3c434a;
+  box-shadow:
+    0 5px 0 #1b1f24,
+    inset 0 2px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* 9. WILD — Four-suit vibrant multi-suit border & warm parchment face */
+.card-wild,
+.enhancement-wild,
+.finish-wild {
+  border: 3.5px solid transparent;
+  background:
+    linear-gradient(160deg, #fffdf4, #f7ecd2) padding-box,
+    conic-gradient(
+      from 45deg,
+      var(--suit-hearts) 0deg 90deg,
+      var(--suit-diamonds) 90deg 180deg,
+      var(--suit-clubs) 180deg 270deg,
+      var(--suit-spades) 270deg 360deg
+    ) border-box;
+  box-shadow:
+    0 5px 0 rgba(8, 12, 16, 0.85),
+    0 0 14px rgba(238, 53, 57, 0.32);
+}
+
+/* Helpful Bonus / Mult / Lucky Enhancement Accents */
+.card-bonus,
+.enhancement-bonus {
+  box-shadow:
+    0 5px 0 rgba(8, 12, 16, 0.82),
+    inset 0 0 0 3px var(--balatro-blue);
+}
+
+.card-mult,
+.enhancement-mult {
+  box-shadow:
+    0 5px 0 rgba(8, 12, 16, 0.82),
+    inset 0 0 0 3px var(--balatro-red);
+}
+
+.card-lucky,
+.enhancement-lucky {
+  background: linear-gradient(160deg, #fffbe3 0%, #f7e6a6 100%);
+  box-shadow:
+    0 5px 0 rgba(8, 12, 16, 0.82),
+    inset 0 0 0 2.5px #d49e15;
+}
+
+/* 10. DEBUFFED — Desaturated & Bold Crossed Red X */
+.card-debuffed,
+.is-debuffed,
+.finish-debuffed {
+  filter: grayscale(0.82) brightness(0.76);
+}
+
+.card-debuffed::before,
+.is-debuffed::before,
+.finish-debuffed::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  z-index: 12;
+  background:
+    linear-gradient(
+      45deg,
+      transparent 44%,
+      #590704 44%,
+      #ff3b30 46.5%,
+      #ff3b30 53.5%,
+      #590704 56%,
+      transparent 56%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 44%,
+      #590704 44%,
+      #ff3b30 46.5%,
+      #ff3b30 53.5%,
+      #590704 56%,
+      transparent 56%
+    );
+  opacity: 0.92;
+}
+
+/* ==========================================================================
+   Balatro Scoring, Trigger, Flame & Shatter Keyframes
+   ========================================================================== */
+
+@keyframes scorePop {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+  28% {
+    transform: scale(1.24) translateY(-10px) rotate(-3deg);
+  }
+  58% {
+    transform: scale(0.95) translateY(-2px) rotate(1.5deg);
+  }
+  100% {
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes xMultFlame {
+  0% {
+    transform: scale(1) rotate(0deg);
+    box-shadow:
+      0 0 12px #ff4c40,
+      0 0 24px #ff8c24;
+  }
+  25% {
+    transform: scale(1.26) rotate(-3deg);
+    box-shadow:
+      0 0 24px #ff2a1a,
+      0 -10px 38px #ffb700,
+      0 0 56px rgba(255, 76, 64, 0.9);
+  }
+  55% {
+    transform: scale(1.18) rotate(3deg);
+    box-shadow:
+      0 0 28px #ff5e00,
+      0 -14px 44px #ffe14d;
+  }
+  80% {
+    transform: scale(1.06) rotate(-1.5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    box-shadow:
+      0 0 10px rgba(255, 76, 64, 0.45);
+  }
+}
+
+@keyframes cardShatter {
+  0% {
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1);
+    opacity: 1;
+  }
+  18% {
+    transform: scale(1.14) skewX(-8deg) rotate(-4deg);
+    filter: brightness(2.4) contrast(1.4);
+    opacity: 1;
+  }
+  45% {
+    transform: scale(1.22) skewX(14deg) translateY(-12px) rotate(9deg);
+    clip-path: polygon(8% 0%, 94% 4%, 100% 88%, 62% 100%, 0% 84%);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scale(0.45) skewX(24deg) translateY(38px) rotate(22deg);
+    filter: blur(3px) brightness(1.8);
+    opacity: 0;
+  }
+}
+
+@keyframes jokerTrigger {
+  0% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+  22% {
+    transform: translateY(-14px) scale(1.18) rotate(-7deg);
+  }
+  48% {
+    transform: translateY(-8px) scale(1.14) rotate(6deg);
+  }
+  72% {
+    transform: translateY(-3px) scale(1.04) rotate(-2.5deg);
+  }
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes floatingBadge {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.55) rotate(-6deg);
+  }
+  22% {
+    opacity: 1;
+    transform: translate(-50%, -14px) scale(1.18) rotate(3deg);
+  }
+  72% {
+    opacity: 1;
+    transform: translate(-50%, -32px) scale(1.02) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -48px) scale(0.86) rotate(0deg);
+  }
+}
+
+@keyframes foilShimmer {
+  0%,
+  100% {
+    transform: translateX(-38%) translateY(-10%) rotate(8deg);
+  }
+  50% {
+    transform: translateX(38%) translateY(10%) rotate(8deg);
+  }
+}
+
+@keyframes holoSweep {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes polyShift {
+  0% {
+    filter: hue-rotate(0deg) saturate(1.25);
+  }
+  100% {
+    filter: hue-rotate(360deg) saturate(1.25);
+  }
+}
+
+@keyframes idleCardBob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -3px;
+  }
+}
+
+/* Animation Utility Classes */
+.anim-score-pop {
+  animation: scorePop 0.36s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+.anim-xmult-flame {
+  animation: xMultFlame 0.52s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+.anim-card-shatter {
+  animation: cardShatter 0.55s cubic-bezier(0.36, 0, 0.66, -0.2) forwards;
+  pointer-events: none;
+}
+
+.anim-joker-trigger {
+  animation: jokerTrigger 0.42s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+.anim-floating-badge,
+.floating-score-badge {
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  z-index: 40;
+  pointer-events: none;
+  font-family: var(--font-arcade);
+  font-size: 1.35rem;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  animation: floatingBadge 0.78s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+.anim-idle-bob {
+  animation: idleCardBob 3.2s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Modals, Overlays, Tooltips & Custom Arcade Scrollbar
+   ========================================================================== */
+
+.balatro-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(5, 9, 14, 0.76);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.balatro-modal {
+  width: min(980px, 94vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.balatro-tooltip {
+  background: rgba(13, 20, 26, 0.97);
+  border: 2.5px solid #5a7482;
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: #f4f7f9;
+  font-size: 0.84rem;
+  line-height: 1.35;
+  box-shadow:
+    0 5px 0 #070a0d,
+    0 12px 24px rgba(0, 0, 0, 0.65);
+}
+
+.balatro-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.balatro-scroll::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.28);
+  border-radius: 6px;
+}
+
+.balatro-scroll::-webkit-scrollbar-thumb {
+  background: #3d5561;
+  border-radius: 6px;
+  border: 2px solid #131c21;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-foil::after,
+  .edition-foil::after,
+  .card-holo::after,
+  .edition-holo::after,
+  .card-polychrome,
+  .edition-polychrome,
+  .anim-idle-bob {
+    animation: none !important;
+  }
+}
