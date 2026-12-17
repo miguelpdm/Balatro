@@ -1,5 +1,9 @@
 import { Monitor, Palette, Settings, Volume2, VolumeX, X } from 'lucide-react';
-import type { AnimationSpeed, GameSettings } from '../types/game';
+import type {
+  AnimationSpeed,
+  GameSettings,
+  SwirlThemeId,
+} from '../types/game';
 import { soundEngine } from '../audio/soundEngine';
 
 export interface SettingsModalProps {
@@ -9,6 +13,17 @@ export interface SettingsModalProps {
 }
 
 const SPEEDS: AnimationSpeed[] = [1, 2, 4];
+
+const BACKGROUND_THEMES: {
+  id: SwirlThemeId;
+  label: string;
+  preview: [string, string];
+}[] = [
+  { id: 'classic', label: 'Clásico', preview: ['#cf302e', '#17616b'] },
+  { id: 'shop', label: 'Tienda', preview: ['#21824f', '#c28f24'] },
+  { id: 'boss', label: 'Jefe', preview: ['#bd1c33', '#591785'] },
+  { id: 'endless', label: 'Infinito', preview: ['#7526cc', '#14a3b0'] },
+];
 
 export function SettingsModal({
   settings,
@@ -176,6 +191,98 @@ export function SettingsModal({
               {settings.highContrastCards ? 'Activado' : 'Clásico'}
             </button>
           </div>
+        </div>
+
+        {/* Fixed background theme */}
+        <div
+          className="balatro-panel--inset"
+          style={{
+            padding: 12,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 12,
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+            }}
+          >
+            <div>
+              <div style={{ fontWeight: 800, fontSize: '0.88rem' }}>
+                Fondo fijo
+              </div>
+              <div style={{ fontSize: '0.72rem', color: '#9db4c0' }}>
+                El remolino no cambia de color según la fase del run
+              </div>
+            </div>
+            <button
+              type="button"
+              className={`balatro-btn ${
+                settings.lockBackgroundTheme ? 'balatro-btn--green' : ''
+              }`}
+              onClick={() => {
+                soundEngine.playCardSelect();
+                onUpdateSettings({
+                  lockBackgroundTheme: !settings.lockBackgroundTheme,
+                });
+              }}
+              style={{ padding: '7px 14px', fontSize: '0.76rem', minWidth: 96 }}
+            >
+              {settings.lockBackgroundTheme ? 'Activado' : 'Dinámico'}
+            </button>
+          </div>
+
+          {settings.lockBackgroundTheme ? (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                gap: 8,
+              }}
+            >
+              {BACKGROUND_THEMES.map((theme) => {
+                const selected = settings.backgroundTheme === theme.id;
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    className={`balatro-btn ${
+                      selected ? 'balatro-btn--blue' : ''
+                    }`}
+                    onClick={() => {
+                      soundEngine.playCardSelect();
+                      onUpdateSettings({ backgroundTheme: theme.id });
+                    }}
+                    style={{
+                      padding: '10px 12px',
+                      fontSize: '0.78rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      justifyContent: 'flex-start',
+                    }}
+                  >
+                    <span
+                      aria-hidden
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: 6,
+                        flexShrink: 0,
+                        background: `linear-gradient(135deg, ${theme.preview[0]}, ${theme.preview[1]})`,
+                        boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.15)',
+                      }}
+                    />
+                    {theme.label}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
 
         {/* Audio Sliders */}

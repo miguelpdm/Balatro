@@ -258,6 +258,8 @@ describe('Balatro Run Flow Integration', () => {
       gameSpeed: 4,
       crtEnabled: false,
       highContrastCards: true,
+      lockBackgroundTheme: true,
+      backgroundTheme: 'boss',
       masterVolume: 0.5,
       musicVolume: 0.4,
       sfxVolume: 0.9,
@@ -267,6 +269,8 @@ describe('Balatro Run Flow Integration', () => {
     expect(settings.gameSpeed).toBe(4);
     expect(settings.crtEnabled).toBe(false);
     expect(settings.highContrastCards).toBe(true);
+    expect(settings.lockBackgroundTheme).toBe(true);
+    expect(settings.backgroundTheme).toBe('boss');
     expect(settings.muted).toBe(true);
 
     const statsBefore = loadProfileStats();

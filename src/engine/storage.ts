@@ -31,10 +31,24 @@ export interface ProfileStats {
   discoveredIds: string[];
 }
 
+const SWIRL_THEME_IDS = ['classic', 'shop', 'boss', 'endless'] as const;
+
+function parseSwirlThemeId(value: unknown): GameSettings['backgroundTheme'] {
+  if (
+    typeof value === 'string' &&
+    (SWIRL_THEME_IDS as readonly string[]).includes(value)
+  ) {
+    return value as GameSettings['backgroundTheme'];
+  }
+  return 'classic';
+}
+
 export const DEFAULT_GAME_SETTINGS: GameSettings = {
   gameSpeed: 1,
   crtEnabled: true,
   highContrastCards: false,
+  lockBackgroundTheme: false,
+  backgroundTheme: 'classic',
   masterVolume: 0.8,
   musicVolume: 0.55,
   sfxVolume: 0.85,
@@ -131,6 +145,11 @@ export function loadGameSettings(): GameSettings {
         typeof parsed.highContrastCards === 'boolean'
           ? parsed.highContrastCards
           : DEFAULT_GAME_SETTINGS.highContrastCards,
+      lockBackgroundTheme:
+        typeof parsed.lockBackgroundTheme === 'boolean'
+          ? parsed.lockBackgroundTheme
+          : DEFAULT_GAME_SETTINGS.lockBackgroundTheme,
+      backgroundTheme: parseSwirlThemeId(parsed.backgroundTheme),
       masterVolume:
         typeof parsed.masterVolume === 'number'
           ? Math.min(1, Math.max(0, parsed.masterVolume))

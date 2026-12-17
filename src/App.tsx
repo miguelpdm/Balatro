@@ -101,7 +101,7 @@ export function App() {
       state.phase === 'CASH_OUT') &&
     state.currentBlindSlot === 'BOSS';
 
-  const swirlTheme: SwirlTheme =
+  const phaseSwirlTheme: SwirlTheme =
     state.phase === 'MENU' || state.phase === 'COLLECTION'
       ? 'classic'
       : state.isEndless
@@ -111,6 +111,10 @@ export function App() {
           : isBossPhase
             ? 'boss'
             : 'classic';
+
+  const swirlTheme: SwirlTheme = settings.lockBackgroundTheme
+    ? settings.backgroundTheme
+    : phaseSwirlTheme;
 
   const musicMode: MusicMode =
     state.phase === 'MENU' || state.phase === 'COLLECTION'

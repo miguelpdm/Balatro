@@ -828,10 +828,16 @@ export type GameAction =
 
 export type AnimationSpeed = 1 | 2 | 4;
 
+/** Swirl background palette presets (menu/play phases map to these when not locked). */
+export type SwirlThemeId = 'classic' | 'shop' | 'boss' | 'endless';
+
 export interface GameSettings {
   gameSpeed: AnimationSpeed;
   crtEnabled: boolean;
   highContrastCards: boolean;
+  /** When true, background palette stays on `backgroundTheme` instead of following game phase. */
+  lockBackgroundTheme: boolean;
+  backgroundTheme: SwirlThemeId;
   masterVolume: number;
   musicVolume: number;
   sfxVolume: number;
